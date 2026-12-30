@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOLTA Enerji</title>
+<meta name="claude:search" content="Animasyonlu bir enerji içeceği tanıtım sitesi. Aroma seçilince kutu ve renkler değişir, baloncuklar yükselir, koli oluşturulabilir.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#ff5a36;--ink:#1d0b33;--can:#ffd23f}
+*{box-sizing:inherit;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;transition:background .7s;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:Unbounded,system-ui,sans-serif;line-height:1.05}
+#c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main,nav,footer{position:relative;max-width:1100px;margin:auto;padding:20px 6vw}
+nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:1.4rem}
+button{font:600 1rem Figtree,system-ui,sans-serif;border:2px solid var(--ink);border-radius:99px;padding:11px 22px;background:transparent;color:var(--ink);cursor:pointer;transition:transform .2s}
+button:hover{transform:translateY(-3px)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.solid,button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;min-height:620px}
+h1{font-size:clamp(2.6rem,7vw,5.4rem);font-weight:900;margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.stage{perspective:900px;display:grid;place-items:center;height:480px}
+.can{width:220px;height:420px;border-radius:34px/22px;position:relative;overflow:hidden;background:var(--can);box-shadow:0 40px 50px -20px #1d0b3388;animation:float 4s ease-in-out infinite;transition:background .5s,transform .2s}
+.can::before,.can::after{content:"";position:absolute;left:0;right:0;height:26px;background:linear-gradient(90deg,#777,#eee 35%,#999 70%,#555);z-index:2}
+.can::before{top:0}.can::after{bottom:0}
+.can i{position:absolute;inset:0;background:linear-gradient(90deg,#0006,transparent 22%,#fff8 34%,transparent 46%,#0005);z-index:1}
+.can b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);font:900 4.3rem Unbounded,sans-serif}
+.can span{position:absolute;bottom:42px;width:100%;text-align:center;font-weight:600}
+.spin{animation:spin .7s,float 4s ease-in-out infinite}
+@keyframes float{50%{translate:0 -20px;rotate:4deg}}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.band{background:var(--ink);color:#fff;overflow:hidden;padding:18px 0;rotate:-2deg;scale:1.03;position:relative;white-space:nowrap;font:500 1.3rem Unbounded,sans-serif}
+.band div{display:inline-block;animation:run 18s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+section{padding:90px 0 20px}
+h2{font-size:clamp(1.8rem,4vw,3rem);margin-bottom:30px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;border-top:2px solid var(--ink);padding-top:26px}
+.facts strong{display:block;font:900 3.4rem Unbounded,sans-serif}
+.box{background:#fff;border-radius:28px;padding:30px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd}
+.line button{padding:4px 14px}
+#total{font:900 1.5rem Unbounded,sans-serif;margin:22px 0}
+@media(max-width:720px){.hero,.facts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#c{display:none}}
+nav{flex-wrap:wrap;gap:10px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;margin-right:16px;border-bottom:2px solid transparent}
+nav a[aria-current]{border-color:var(--ink)}
+[data-p][hidden]{display:none}
+#three{height:540px;cursor:grab;touch-action:pan-y}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{border-radius:28px;padding:28px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.steps{padding-left:24px;max-width:60ch}.steps li{margin-bottom:22px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<nav><div class="logo">VOLTA</div><div id="menu"><a href="#ana">Ana sayfa</a><a href="#kutu-3d">3D kutu</a><a href="#aromalar">Aromalar</a><a href="#hikaye">Hikayemiz</a><a href="#koli">Koli oluştur</a></div></nav>
+<div data-p="ana">
+<main>
+<div class="hero">
+  <div>
+    <h1>Enerjinin tadını seç.</h1>
+    <p id="desc"></p>
+    <div class="row" id="flavors"></div>
+  </div>
+  <div class="stage" id="stage"><div class="can" id="can"><i></i><b>VOLTA</b><span id="name"></span></div></div>
+</div>
+</main>
+<div class="band" aria-hidden="true"><div id="band"></div></div>
+<main>
+<section>
+  <h2>Kutunun içinde ne var?</h2>
+  <div class="facts">
+    <p><strong>80 mg</strong>Yeşil çaydan kafein. Bir kutu 250 ml.</p>
+    <p><strong>2 g</strong>Kutu başına şeker. Tatlılığı meyveden gelir.</p>
+    <p><strong>B6 + B12</strong>Yorgunluğun azalmasına katkı sağlayan vitaminler.</p>
+  </div>
+</section>
+</main></div>
+<main data-p="kutu-3d" hidden><section><h2>Kutuyu elinde çevir</h2><p>Sürükleyerek döndür, aromayı seçerek rengini değiştir.</p><div class="row" id="flavors2"></div><div id="three"></div><p id="desc2" aria-live="polite"></p><div class="row"><button id="turbo">Hızlı çevir</button></div></section></main>
+<main data-p="aromalar" hidden><section><h2>Dört aroma, dört ruh hali</h2><div class="cards" id="cards"></div></section></main>
+<main data-p="hikaye" hidden><section><h2>VOLTA nasıl doğdu?</h2><ol class="steps"><li><h3>Mutfakta başladı</h3>Aşırı şekerli içeceklerden sıkılıp meyve ve yeşil çayla denemeler yaptık.</li><li><h3>Tarifi sadeleştirdik</h3>Şekeri kutu başına 2 grama indirdik, meyve tadını öne aldık.</li><li><h3>Dört aroma seçtik</h3>Her biri günün farklı bir anı için.</li></ol></section></main>
+<main data-p="koli" hidden><section>
+  <h2>Kendi kolini yap</h2>
+  <div class="box">
+    <div id="lines"></div>
+    <p id="total" aria-live="polite"></p>
+    <button class="solid" id="order">Siparişi tamamla</button>
+    <p id="msg" role="status"></p>
+  </div>
+</section>
+</main>
+<footer>VOLTA tasarım örneğidir, değerler temsilidir. Kafein içerir; çocuklar ve hamileler için önerilmez.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const F=[
+ ['Mango Şimşek','#ff5a36','#ffd23f','Olgun mango ve bir tutam zencefil. Güne hızlı başlamak için.'],
+ ['Orman Gecesi','#9b7bff','#ff6fb5','Yaban mersini ve böğürtlen. Uzun çalışma akşamları için.'],
+ ['Limon Akımı','#3fd6a0','#f4ff5e','Misket limonu ve nane. Buz gibi, keskin, ferah.'],
+ ['Karpuz Dalgası','#ff7aa2','#5be37d','Karpuz ve çilek. Yaz sıcağında birebir.']];
+const $=id=>document.getElementById(id),qty=[0,0,0,0],can=$('can');
+function pick(i){
+  const f=F[i],s=document.documentElement.style;
+  s.setProperty('--bg',f[1]);s.setProperty('--can',f[2]);
+  $('name').textContent=f[0];$('desc').textContent=$('desc2').textContent=f[3];
+  [...$('flavors').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));
+  can.classList.remove('spin');void can.offsetWidth;can.classList.add('spin');
+  [...$('flavors2').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));
+  if(window.paint)paint(f);
+}
+F.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f[0];b.onclick=()=>pick(i);$('flavors').append(b)});
+F.forEach((f,i)=>{
+  const b=document.createElement('button');b.textContent=f[0];b.onclick=()=>pick(i);$('flavors2').append(b);
+  const d=document.createElement('div');d.className='card';d.style.background=f[2];
+  d.innerHTML=`<h3>${f[0]}</h3><p>${f[3]}</p><button>3D kutuda gör</button>`;
+  d.querySelector('button').onclick=()=>{pick(i);location.hash='kutu-3d'};$('cards').append(d);
+});
+pick(0);
+$('stage').onpointermove=e=>{const r=$('stage').getBoundingClientRect();can.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*50}deg)`};
+$('stage').onpointerleave=()=>can.style.transform='';
+$('band').textContent='Soğuk iç, hızlan ⚡ '.repeat(16);
+function draw(){
+  $('lines').innerHTML=F.map((f,i)=>`<div class="line"><span>${f[0]}</span><span><button aria-label="${f[0]} azalt" data-i="${i}" data-d="-1">−</button> <b>${qty[i]}</b> <button aria-label="${f[0]} artır" data-i="${i}" data-d="1">+</button></span></div>`).join('');
+  const n=qty.reduce((a,b)=>a+b);
+  $('total').textContent=`${n} kutu, ${(n*45).toLocaleString('tr')} TL`;
+}
+$('lines').onclick=e=>{const d=e.target.dataset;if(!d.d)return;qty[d.i]=Math.max(0,qty[d.i]+ +d.d);draw();$('msg').textContent='';$('lines').querySelector(`[data-i="${d.i}"][data-d="${d.d}"]`).focus()};
+$('order').onclick=()=>$('msg').textContent=qty.some(q=>q)?'Bu bir demo: koliniz hazır, ödeme alınmadı.':'Önce en az bir kutu ekleyin.';
+draw();
+const c=$('c'),x=c.getContext('2d');let B=[];
+function size(){c.width=innerWidth;c.height=innerHeight;B=Array.from({length:45},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:2+Math.random()*9,v:.3+Math.random()}))}
+addEventListener('resize',size);size();
+(function loop(){x.clearRect(0,0,c.width,c.height);x.strokeStyle='#ffffffaa';x.lineWidth=1.5;
+ for(const b of B){b.y-=b.v;if(b.y<-12)b.y=c.height+12;x.beginPath();x.arc(b.x+Math.sin(b.y/40)*6,b.y,b.r,0,7);x.stroke()}
+ requestAnimationFrame(loop)})();
+
+var paint,spinBottle;
+function init3d(){
+  const box=$('three');
+  if(!window.THREE){box.textContent='3D görünüm yüklenemedi.';return}
+  let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){box.textContent='Cihazın 3D görünümü desteklemiyor.';return}
+  R.setPixelRatio(Math.min(devicePixelRatio,2));box.append(R.domElement);
+  R.outputEncoding=THREE.sRGBEncoding;
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.1,100),G=new THREE.Group();C.position.z=13;S.add(G);
+  // stüdyo yansıması: metal yüzeyin parlaması için
+  const ev=document.createElement('canvas');ev.width=512;ev.height=256;const e=ev.getContext('2d');
+  e.fillStyle='#777';e.fillRect(0,0,512,256);e.fillStyle='#fff';[[40,60],[190,20],[330,90],[460,25]].forEach(([X,w])=>e.fillRect(X,30,w,190));
+  const et=new THREE.CanvasTexture(ev);et.mapping=THREE.EquirectangularReflectionMapping;
+  S.environment=new THREE.PMREMGenerator(R).fromEquirectangular(et).texture;
+  S.add(new THREE.AmbientLight(0xffffff,.35));
+  const L=new THREE.DirectionalLight(0xffffff,.6);L.position.set(4,3,6);S.add(L);
+  const metal=new THREE.MeshStandardMaterial({color:0xd9dde2,metalness:1,roughness:.25,side:THREE.DoubleSide});
+  const add=(geo,m,y=0)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;G.add(o);return o};
+  const lathe=pts=>add(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),72),metal);
+  lathe([[0,-2.6],[.8,-2.75],[1.05,-2.9],[1.2,-2.8],[1.4,-2.45]]);
+  lathe([[1.4,2.35],[1.18,2.8],[1.18,2.9],[1.12,2.92],[1.08,2.8],[0,2.78]]);
+  const tab=add(new THREE.TorusGeometry(.24,.07,12,32),metal,2.86);tab.rotation.x=Math.PI/2;tab.position.z=.3;tab.scale.y=1.4;
+  const cv=document.createElement('canvas');cv.width=2048;cv.height=1116;
+  const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;
+  add(new THREE.CylinderGeometry(1.4,1.4,4.8,72,1,true),new THREE.MeshStandardMaterial({map:tex,metalness:.45,roughness:.32}),-.05);
+  const wet=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.9,roughness:.05,transparent:true,opacity:.55});
+  const drop=new THREE.SphereGeometry(1,10,8);
+  for(let i=0;i<130;i++){const t=Math.random()*7,k=.015+Math.random()**3*.05,d=add(drop,wet,Math.random()*4.6-2.35);
+    d.position.x=Math.sin(t)*1.4;d.position.z=Math.cos(t)*1.4;d.rotation.y=t;d.scale.set(k,k*1.3,k*.5)}
+  let cur,boost=0;
+  $('turbo').onclick=()=>boost=.4;
+  paint=f=>{cur=f;const g=cv.getContext('2d');g.fillStyle=f[2];g.fillRect(0,0,2048,1116);
+    g.fillStyle=f[1];g.fillRect(0,860,2048,256);g.fillStyle='#1d0b33';g.textAlign='center';
+    for(const X of [512,1536]){g.save();g.translate(X,470);g.rotate(-Math.PI/2);g.font='900 170px Unbounded,sans-serif';g.fillText('VOLTA',0,60);g.restore();
+      g.font='600 64px Figtree,sans-serif';g.fillText(f[0],X,960);g.fillText('250 ml',X,1045)}
+    tex.needsUpdate=true;boost=.3};
+  paint(F.find(f=>f[0]==$('name').textContent));
+  document.fonts.ready.then(()=>paint(cur));
+  let last=null;const el=R.domElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  G.rotation.y=Math.PI;G.rotation.x=.08;
+  el.onpointerdown=e=>{last=e.clientX;el.setPointerCapture(e.pointerId)};
+  el.onpointermove=e=>{if(last!==null){G.rotation.y+=(e.clientX-last)*.012;last=e.clientX}};
+  el.onpointerup=el.onpointercancel=()=>last=null;
+  const fit=()=>{const w=box.clientWidth;if(!w)return;R.setSize(w,540);C.aspect=w/540;C.updateProjectionMatrix()};
+  addEventListener('resize',fit);spinBottle=fit;
+  R.setAnimationLoop(()=>{if(box.clientWidth){if(last===null&&!still)G.rotation.y+=.008;G.rotation.y+=still?0:boost;boost*=.93;R.render(S,C)}});
+}
+let made=false;
+function route(){
+  let h=location.hash.slice(1);if(!document.querySelector(`[data-p="${h}"]`))h='ana';
+  document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==h);
+  document.querySelectorAll('#menu a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h=='kutu-3d'){if(!made){made=true;init3d()}if(spinBottle)spinBottle()}
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
